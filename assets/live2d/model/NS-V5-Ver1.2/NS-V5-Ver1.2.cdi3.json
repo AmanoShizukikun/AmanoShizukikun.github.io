@@ -102,6 +102,16 @@
 			"Name": "嘴巴　张开和闭合"
 		},
 		{
+			"Id": "ParamTeeth",
+			"GroupId": "ParamGroup5",
+			"Name": "牙齒"
+		},
+		{
+			"Id": "ParamTongue",
+			"GroupId": "ParamGroup5",
+			"Name": "舌頭"
+		},
+		{
 			"Id": "ParamBodyAngleX",
 			"GroupId": "ParamGroup6",
 			"Name": "身体旋转　X"
@@ -120,11 +130,6 @@
 			"Id": "ParamBreath",
 			"GroupId": "ParamGroup6",
 			"Name": "呼吸"
-		},
-		{
-			"Id": "ParamHairFront",
-			"GroupId": "ParamGroup7",
-			"Name": "摇动　前发"
 		},
 		{
 			"Id": "ParamHairFrontR",
@@ -160,6 +165,31 @@
 			"Id": "ParamEarL",
 			"GroupId": "ParamGroup7",
 			"Name": "搖動左耳"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "ParamGroup7",
+			"Name": "摇动　前发"
+		},
+		{
+			"Id": "ParamTail",
+			"GroupId": "ParamGroup7",
+			"Name": "尾巴"
+		},
+		{
+			"Id": "ParamSkirt",
+			"GroupId": "ParamGroup7",
+			"Name": "搖動裙擺"
+		},
+		{
+			"Id": "ParamApron",
+			"GroupId": "ParamGroup7",
+			"Name": "搖動圍裙"
+		},
+		{
+			"Id": "ParamUpClouth",
+			"GroupId": "ParamGroup7",
+			"Name": "上衣搖動"
 		},
 		{
 			"Id": "ParamCloth",
@@ -205,11 +235,6 @@
 			"Id": "ParamLeg",
 			"GroupId": "ParamGroup9",
 			"Name": "右腿　角度"
-		},
-		{
-			"Id": "ParamTail",
-			"GroupId": "",
-			"Name": "尾巴"
 		}
 	],
 	"ParameterGroups": [
