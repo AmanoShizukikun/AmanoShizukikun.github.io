@@ -1,4 +1,8 @@
 # the real identity in plain text and its access code — never publish these
 private/
+# local notes about the site; not part of it
+notes/
+# full-size Live2D textures: only tools/live2d-textures.mjs reads them, the site uses assets/live2d/web/
+assets/live2d/model/**/*.png
 node_modules/
 .DS_Store

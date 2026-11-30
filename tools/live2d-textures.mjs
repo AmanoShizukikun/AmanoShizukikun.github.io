@@ -3,7 +3,7 @@
 //   node tools/live2d-textures.mjs
 // For each model it takes the used square of the texture atlas (measured from the top-left corner) and writes it
 // at two sizes to assets/live2d/web/<id>-hi.webp and <id>-lo.webp. The page loads -hi on large screens and -lo
-// on small ones. The mascot widget keeps using the original PNG next to the model.
+// on small ones (the mascot uses the small one too). The full-size PNGs stay on this computer only (.gitignore).
 // `used` must match `crop` of the model in assets/js/data/live2d.js: the page remaps the UVs by the same fraction.
 import fs from 'node:fs';
 import path from 'node:path';

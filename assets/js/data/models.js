@@ -2,7 +2,7 @@
 // the viewer, the works index and the sitemap all come from this list. What can be counted from the file itself
 // (triangles, bones, animations, file size …) is not written here: tools/models-scan.mjs puts it in models-scan.js.
 //
-// Adding a model (README「3D 作品頁面」has the long version):
+// Adding a model (docs/PAGES.md「3D 作品頁面」has the long version):
 //   1. the file goes to assets/models/<id>/model.glb
 //        from Blender: blender -b work.blend --python tools/blend-to-glb.py -- assets/models/<id>/model.glb
 //   2. add an entry below (newest first is only a habit; the gallery sorts by date)

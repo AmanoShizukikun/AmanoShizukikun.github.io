@@ -14,7 +14,7 @@
   · --drop-morph-normals drops what shape keys do to normals: only lighting on a moved face changes slightly, and an
     unlit (shadeless) model does not use normals at all.
   · geometry, skins and materials are otherwise left exactly as they are.
-Needs Pillow. Used for the 3D works (assets/models/<id>/model.glb) — see README「3D 作品頁面」.
+Needs Pillow. Used for the 3D works (assets/models/<id>/model.glb) — see docs/PAGES.md「3D 作品頁面」.
 """
 import io, json, struct, sys
 from array import array
