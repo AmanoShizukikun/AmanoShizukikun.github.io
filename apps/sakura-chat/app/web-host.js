@@ -16,6 +16,7 @@
   const CACHE = "nslm-web-v1";
   const CONSENT_KEY = "nslmweb.consent.v1";
   const DEVICE_KEY = "nslmweb.device.v1";
+  const GPU_FAILED_KEY = "nslmweb.gpufailed.v1";
   const COI_KEY = "nslmweb.coi";
   const ABORTED = "__aborted__";
   const STEP = 0, CANCEL = 1, DECIDE = 2;
@@ -142,7 +143,20 @@
     listeners.get(m.call)?.(m);
   }
 
+  const gpuMark = () => `${probe.gpu.name} ${probe.meta.files[probe.meta.data].sha256}`;
+  const gpuFailed = () => !!probe?.gpu?.ok && localStorage.getItem(GPU_FAILED_KEY) === gpuMark();
+  const autoBackend = () => (probe?.gpu?.ok && !gpuFailed() ? "webgpu" : "wasm");
+  const wantedBackend = () => (device === "cpu" || !probe?.gpu?.ok ? "wasm" : device === "auto" ? autoBackend() : "webgpu");
+
+  function onFallback(m) {
+    console.warn("[nslm] 顯示卡執行失敗，這則回覆改用 CPU 完成", m.reason);
+    localStorage.setItem(GPU_FAILED_KEY, gpuMark());
+    model.info = m.info;
+    coreOp({ op: "device", device: deviceLabel(m.info), gpu: false }).catch(() => {});
+  }
+
   function onInfer(m) {
+    if (m.type === "fallback") { onFallback(m); return; }
     if (m.type !== "progress") return;
     if (m.stage === "compile") { gate.progress(1, m.backend === "webgpu" ? "準備 WebGPU…" : "準備 CPU 推理…"); return; }
     const what = { download: "下載", verify: "校驗", load: "讀取" }[m.stage] || "讀取";
@@ -168,7 +182,7 @@
     if (model.loading) return model.loading;
     gate.busy();
     model.loading = (async () => {
-      const info = await infer("load", { base: MODEL, vendor: VENDOR, device }).promise;
+      const info = await infer("load", { base: MODEL, vendor: VENDOR, device: wantedBackend() === "wasm" ? "cpu" : device }).promise;
       if (!info.reused) await coreOp({ op: "reset" });
       await coreOp({ op: "device", device: deviceLabel(info), gpu: info.backend === "webgpu" });
       model.info = info;
@@ -183,7 +197,7 @@
 
   async function ensureModel() {
     if (model.loading) await model.loading;
-    if (model.info && (model.info.backend === "webgpu") === (device !== "cpu" && !!probe?.gpu?.ok)) return;
+    if (model.info && model.info.backend === wantedBackend()) return;
     if (!model.info && !localStorage.getItem(CONSENT_KEY) && !probe?.cached) throw new Error("模型還沒載入：先按畫面上的「載入模型」");
     await loadModel();
   }
@@ -307,7 +321,7 @@
       const gpu = probe?.gpu || { ok: false, reason: "還在檢查" };
       return {
         device,
-        auto: gpu.ok ? "webgpu" : "cpu",
+        auto: autoBackend() === "webgpu" ? "webgpu" : "cpu",
         gpus: gpu.ok ? [{ id: "webgpu", name: gpu.name, integrated: !!gpu.integrated }] : [],
         cpu: "WebAssembly",
         gpu_error: gpu.ok ? "" : `沒辦法用顯示卡：${gpu.reason}`,
@@ -355,13 +369,15 @@
     const errbuf = new SharedArrayBuffer(ERRBUF_BYTES);
     const channel = new MessageChannel();
     await infer("link", { port: channel.port1, ctrl: ctrl.buffer, logits, errbuf }, [channel.port1]).promise;
-    const gpuOn = probe.gpu.ok && device !== "cpu";
+    const gpuOn = wantedBackend() === "webgpu";
     const config = { model: MODEL_NAME, n_ctx: Math.min(DEFAULT_CTX, meta.max_len), ctx_max: meta.max_len, vocab: meta.vocab_size, caps, web: true,
       device: gpuOn ? `WebGPU · ${probe.gpu.name}` : "CPU（WebAssembly）", gpu: gpuOn };
     const booted = await core("init", { shim: `${VENDOR}browser_wasi_shim/index.js`, port: channel.port2, ctrl: ctrl.buffer, logits, errbuf,
       wasm, config, tokenizer }, [channel.port2, wasm, tokenizer]).promise;
     if (!booted.ok) throw new Error(booted.error);
-    gate.support(probe.gpu.ok ? `可以用顯示卡推理：${probe.gpu.name}` : `沒辦法用顯示卡（${probe.gpu.reason}），會改用 CPU，回覆會慢很多。`);
+    gate.support(!probe.gpu.ok ? `沒辦法用顯示卡（${probe.gpu.reason}），會改用 CPU，回覆會慢很多。`
+      : device === "auto" && gpuFailed() ? `${probe.gpu.name} 之前在這裡執行失敗，這次自動用 CPU；要再試，到「推理裝置」選顯示卡。`
+        : `可以用顯示卡推理：${probe.gpu.name}`);
     const label = probe.cached ? "開始聊天" : `載入模型（約 ${fmtSize(probe.bytes)}）`;
     gate.offer(label, () => loadModel());
     if (probe.cached || localStorage.getItem(CONSENT_KEY)) loadModel();

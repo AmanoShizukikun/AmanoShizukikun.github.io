@@ -11,6 +11,9 @@ const ERRLEN = 3;
 const STEP_DONE = 2;
 const STEP_FAILED = 3;
 const VENDORS = { nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple', qualcomm: 'Qualcomm', arm: 'Arm' };
+const GPU_RUN_MAX_TOKENS = { qualcomm: 31 };
+
+class GpuRunFailed extends Error {}
 
 let ort = null;
 let model = null;
@@ -104,7 +107,8 @@ async function gpuInfo(meta) {
   const info = adapter.info || {};
   const vendor = VENDORS[info.vendor] || capitalize(info.vendor || '');
   const name = info.description || [vendor, capitalize(info.architecture || '')].filter(Boolean).join(' ') || 'WebGPU';
-  return { ok: true, name, integrated: /intel|integrated|apple|adreno|mali/i.test(`${info.vendor} ${info.description}`) };
+  return { ok: true, name, integrated: /intel|integrated|apple|adreno|mali/i.test(`${info.vendor} ${info.description}`),
+    maxRunTokens: GPU_RUN_MAX_TOKENS[info.vendor] || 0 };
 }
 
 async function probe({ base, device }) {
@@ -279,7 +283,7 @@ async function load({ base, vendor, device }) {
   const prefill = await ort.InferenceSession.create(files[graph.prefill], options);
   const decode = await ort.InferenceSession.create(files[graph.decode], options);
   const nCtx = Math.min(N_CTX, meta.max_len), kvLen = startLen(backend, nCtx);
-  engine = { base, meta, bytes: graph.bytes, states: graph.states, windowed: graph.states.some((s) => s.window), prefill, decode, nCtx, backend, gpu,
+  engine = { base, vendor, meta, bytes: graph.bytes, states: graph.states, windowed: graph.states.some((s) => s.window), prefill, decode, nCtx, backend, gpu,
     kvLen, kv: emptyStates(graph.states, kvLen), pos: 0, fed: [], pending: [], snaps: [], held: new Set() };
   return summary(t0, fresh);
 }
@@ -312,7 +316,7 @@ async function step(ids, pos) {
 }
 
 function runEnds(n) {
-  const chunk = engine.backend === 'wasm' ? Math.max(1, Math.floor(CPU_SCORE_CELLS / engine.kvLen)) : n;
+  const chunk = engine.backend === 'wasm' ? Math.max(1, Math.floor(CPU_SCORE_CELLS / engine.kvLen)) : engine.gpu.maxRunTokens || n;
   const ends = new Set([n]);
   for (let at = chunk; at < n; at += chunk) ends.add(at);
   if (n > 2 * SNAP_TAIL) ends.add(n - SNAP_TAIL);
@@ -327,7 +331,9 @@ async function run(ids, pos) {
     total_len: new ort.Tensor('int64', BigInt64Array.of(BigInt(pos + ids.length)), [1]),
   };
   for (const s of states) feeds[`in.${s.name}`] = engine.kv[s.name];
-  const out = await session.run(feeds);
+  const out = await session.run(feeds).catch((err) => {
+    throw engine.backend === 'webgpu' ? new GpuRunFailed(String(err?.message || err)) : err;
+  });
   const old = engine.kv;
   engine.kv = {};
   for (const s of states) engine.kv[s.name] = out[`out.${s.name}`];
@@ -335,6 +341,25 @@ async function run(ids, pos) {
   engine.pos = pos + ids.length;
   for (const id of ids) engine.fed.push(id);
   return out.logits.data;
+}
+
+async function moveToCpu(reason) {
+  const { base, vendor, nCtx } = engine;
+  const info = await load({ base, vendor, device: 'cpu' });
+  if (engine.nCtx !== nCtx) resetStates(nCtx);
+  post({ type: 'fallback', reason, info });
+}
+
+async function stepOrMoveToCpu(ids, pos) {
+  const fed = engine?.fed || [], kept = fed.length, pending = engine?.pending || [];
+  try {
+    return await step(ids, pos);
+  } catch (err) {
+    if (!(err instanceof GpuRunFailed)) throw err;
+    await moveToCpu(err.message);
+    if (pos > 0) engine.pending = fed.slice(0, kept).concat(pending);
+    return step(ids, pos);
+  }
 }
 
 function answer(ok, error) {
@@ -353,7 +378,7 @@ function onCore(e) {
   serial(async () => {
     try {
       if (msg.type === 'step') {
-        const logits = await step(msg.ids, msg.pos);
+        const logits = await stepOrMoveToCpu(msg.ids, msg.pos);
         link.logits.set(logits.subarray(0, link.logits.length));
       } else if (msg.type === 'reset') {
         resetStates(msg.nCtx);
