@@ -135,7 +135,8 @@ const pages = [
   ...apps.map((w) => ({
     out: `apps/${w.id}/index.html`, url: `/apps/${w.id}/`, page: 'app',
     title: `${site.nameZh} — ${w.title}`, desc: w.desc,
-    src: 'app.mjs', body: appBody(w), attrs: ` data-src="${esc(w.src)}" data-app="${esc(w.id)}" data-name="${esc(w.title)}" data-back="${esc(w.back)}"`,
+    src: 'app.mjs', body: appBody(w),
+    attrs: ` data-src="${esc(w.src)}" data-app="${esc(w.id)}" data-name="${esc(w.title)}" data-back="${esc(w.back)}"${w.isolate ? ' data-isolate="1"' : ''}${w.allow ? ` data-allow="${esc(w.allow)}"` : ''}`,
   })),
   ...works.filter((w) => w.native === 'games').map((w) => ({
     out: `apps/${w.id}/index.html`, url: `/apps/${w.id}/`, page: 'games',
@@ -215,6 +216,8 @@ for (const p of pages) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, signed(template(p)));
 }
+
+for (const w of apps.filter((a) => a.isolate)) fs.copyFileSync(path.join(root, 'assets/js/core/coi-sw.js'), path.join(root, `apps/${w.id}/coi-sw.js`));
 
 // ---------- robots / sitemap ----------
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /legacy/\n\nSitemap: ${site.origin}/sitemap.xml\n`);

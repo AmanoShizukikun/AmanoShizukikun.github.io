@@ -8,6 +8,7 @@
 // new page's copy resolves in over the last part.
 import { world } from '../home/world.js';
 import { reducedMotion } from './store.js';
+import { isolated, prepare } from './isolate.js';
 
 const PAGES = {
   home: () => import('../pages/home.js'),
@@ -81,6 +82,10 @@ async function go(href, { push = true, wipe = true } = {}) {
   if (id !== navId) return;
   // the site was rebuilt since this tab loaded: take the new scripts along with the new page
   if (build && next.dataset.build && next.dataset.build !== build) { location.href = url.href; return; }
+  if (!!next.dataset.isolate !== isolated() && (isolated() || (await prepare(url.pathname)))) {
+    if (id === navId) location.href = url.href;
+    return;
+  }
   const fx = wipe && !reducedMotion();
   const cur = main();
   const from = fx ? world.snapshot() : null;          // the frame we are leaving, to fly from

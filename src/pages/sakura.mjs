@@ -58,7 +58,7 @@ export function sakuraBody({ modules, branches, routes, core, models, timeline, 
         <div><dt>CORE</dt><dd>NSLM-2<small>89.3M</small></dd></div>
         <div><dt>STATUS</dt><dd class="ns-ok">ACTIVE</dd></div>
       </dl>
-      <p class="ns-go"><a class="hm-cta" href="${links.list}" ${ext}>GitHub 專案清單<b aria-hidden="true">↗</b></a><a class="hm-cta" href="/apps/nijigen/#sakura">她的世界觀<b aria-hidden="true">→</b></a></p>
+      <p class="ns-go"><a class="hm-cta" href="/apps/sakura-chat/">和她聊天<b aria-hidden="true">→</b></a><a class="hm-cta" href="${links.list}" ${ext}>GitHub 專案清單<b aria-hidden="true">↗</b></a><a class="hm-cta" href="/apps/nijigen/#sakura">她的世界觀<b aria-hidden="true">→</b></a></p>
       <p class="ns-coh" aria-hidden="true"><span>COHERENCE</span><b data-ns="coh">000</b><i></i><em>SCROLL ↓</em></p>
     </header>
 

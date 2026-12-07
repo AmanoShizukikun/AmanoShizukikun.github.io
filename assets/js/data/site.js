@@ -39,6 +39,13 @@ export const works = [
     tech: ['Python', 'PyTorch', 'LLM', 'Tool Calling'],
     // a page of the site itself (assets/js/pages/sakura.js, content in data/sakura.js), not an embedded document
     src: null, native: 'sakura', img: 'works/nagato-sakura.webp',
+    items: [
+      {
+        id: 'sakura-chat', title: '和長門櫻聊天', en: 'SAKURA CHAT', note: '語言模型在瀏覽器裡執行',
+        desc: '和長門櫻聊天：NSLM-2 語言模型直接在你的瀏覽器裡執行，對話、記憶與提醒只存在這台裝置。',
+        src: '/apps/sakura-chat/app/', isolate: true, allow: 'microphone',
+      },
+    ],
   },
   {
     // the game centre is a page of the site itself (assets/js/pages/games.js), not an embedded document: a library
@@ -163,9 +170,10 @@ export const gameCats = [['RAC', '競速'], ['ACT', '動作'], ['MUS', '音樂']
 // every application that gets a route of its own: the entries with a document, plus the items inside them
 // `back` = where the header's back control leads when the visitor opened the page directly
 export const apps = works.flatMap((w) => [
-  ...(w.src ? [{ id: w.id, title: w.title, en: w.en, desc: w.desc, src: w.src, back: '/works/' }] : []),
+  ...(w.src ? [{ id: w.id, title: w.title, en: w.en, desc: w.desc, src: w.src, back: '/works/', isolate: !!w.isolate, allow: w.allow || '' }] : []),
   ...(w.items || []).filter((i) => i.src).map((i) => ({
     id: i.id, title: i.title, en: i.en || w.en, desc: i.desc || `${i.title}（${w.title}）：${i.note || w.desc}`, src: i.src,
+    isolate: !!i.isolate, allow: i.allow || '',
     back: w.native ? `/apps/${w.id}/` : '/works/',
   })),
 ]);

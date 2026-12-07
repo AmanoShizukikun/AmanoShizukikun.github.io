@@ -6,14 +6,19 @@ import { store } from '../core/store.js';
 import { router } from '../core/router.js';
 import { library } from '../core/library.js';
 import { HUB } from '../shell/sidebar.js';
+import { isolated, prepare, settled } from '../core/isolate.js';
 
-export function mount(main) {
+export async function mount(main) {
+  if (main.dataset.isolate) {
+    if (!isolated() && (await prepare(location.pathname))) { location.reload(); return null; }
+    settled();
+  }
   const stage = main.querySelector('[data-app-stage]');
   const frame = document.createElement('iframe');
   frame.className = 'app-frame';
   const name = main.dataset.name || 'application';
   frame.title = name;
-  frame.allow = 'autoplay; fullscreen; gamepad; midi; geolocation; clipboard-write';
+  frame.allow = ['autoplay; fullscreen; gamepad; midi; geolocation; clipboard-write', main.dataset.allow].filter(Boolean).join('; ');
   frame.src = main.dataset.src;
   stage.append(frame);
   document.documentElement.classList.add('nx-app');

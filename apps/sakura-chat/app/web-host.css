@@ -1,0 +1,58 @@
+.nslm-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg, #1C1921) 92%, transparent);
+  backdrop-filter: blur(10px);
+  font-family: var(--font, system-ui, sans-serif);
+  color: var(--text, #F2EEF6);
+  transition: opacity 0.35s ease;
+}
+.nslm-gate.done { opacity: 0; pointer-events: none; }
+.nslm-gate [hidden] { display: none !important; }
+.nslm-gate-card {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  width: min(460px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line, #2E2936);
+  border-radius: 18px;
+  background: var(--elev, #26222D);
+  box-shadow: var(--shadow, 0 18px 48px rgba(0, 0, 0, 0.5));
+}
+.nslm-gate-logo { border-radius: 50%; }
+.nslm-gate h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: 0.02em; }
+.nslm-gate-lede { margin: 0; color: var(--soft, #B9B0C5); font-size: 14px; line-height: 1.75; }
+.nslm-gate-support { margin: 0; color: var(--text2, #E9E3EF); font-size: 13px; line-height: 1.6; }
+.nslm-gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.nslm-gate-load {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent, #F48FB6);
+  color: var(--accent-ink, #2B0B19);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.nslm-gate-load:disabled { opacity: 0.5; cursor: default; }
+.nslm-gate-home { color: var(--muted, #9890A4); font-size: 13px; }
+.nslm-gate-progress { display: grid; gap: 8px; width: 100%; }
+.nslm-gate-progress i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent, #F48FB6);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+.nslm-gate-progress span { color: var(--soft, #B9B0C5); font-size: 12px; font-variant-numeric: tabular-nums; }
+.nslm-gate-err { margin: 0; color: var(--red, #F28B8B); font-size: 13px; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) {
+  .nslm-gate, .nslm-gate-progress i { transition: none; }
+}

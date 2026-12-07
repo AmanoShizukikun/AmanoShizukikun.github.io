@@ -1,0 +1,38 @@
+{
+  "format": "nslm-stage/1",
+  "characters": {
+    "nagato": {
+      "live2d": {
+        "core": "live2d/live2dcubismcore.min.js",
+        "moc": "live2d/nagato/model.moc3",
+        "physics": "live2d/nagato/physics3.json",
+        "texture": "live2d/nagato/texture.webp",
+        "textureLow": "live2d/nagato/texture-low.webp",
+        "crop": 1,
+        "pose": {
+          "ParamCloth": 1
+        },
+        "wave": {
+          "raise": {
+            "ParamArmRAngle": 30,
+            "ParamForearmRAngle": 30,
+            "ParamHandRB": 10
+          },
+          "swing": {
+            "ParamForearmRAngle": 8,
+            "ParamHandRB": 20
+          }
+        }
+      },
+      "3d": {
+        "three": "vendor/three/three.module.js",
+        "loader": "vendor/three/addons/loaders/GLTFLoader.js",
+        "model": "3d/nagato/model.glb",
+        "room": "3d/room/model.glb",
+        "controls": "vendor/three/addons/controls/OrbitControls.js",
+        "environment": "vendor/three/addons/environments/RoomEnvironment.js",
+        "utils": "vendor/three/addons/utils/BufferGeometryUtils.js"
+      }
+    }
+  }
+}

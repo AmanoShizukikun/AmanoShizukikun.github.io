@@ -12,6 +12,7 @@
 | `/profile/` | 個人檔案 |
 | `/works/` | 作品清單 |
 | `/apps/nagato-sakura/` | 長門櫻計畫：AI 助理專案的介紹與互動示意 |
+| `/apps/sakura-chat/` | 和長門櫻聊天：NSLM-2 語言模型直接在瀏覽器裡執行（WebGPU）；本體在 `app/`，由 NSLM-2 的 `apps/nslm-web` 建置產生 |
 | `/apps/game-center/` | 遊戲中心：Cyber Race、Neon Snake、Cyber Piano、Wall Climber、FH6 調教計算器 |
 | `/apps/webos/` | WebOS：在瀏覽器分頁裡執行的桌面環境 |
 | `/apps/music/` | 音樂播放器 |
