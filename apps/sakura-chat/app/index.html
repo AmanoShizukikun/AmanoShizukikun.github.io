@@ -339,7 +339,7 @@ const TOOL_GROUPS = [
   ["kb", "知識庫", ["kb_search"]],
   ["memory", "記憶", ["mem_write", "mem_read", "mem_edit", "mem_delete"]],
   ["remind", "提醒", ["remind_add", "remind_list", "remind_cancel"]],
-  ["time", "時間", ["current_time", "now"]],
+  ["time", "時間", ["current_time"]],
   ["calc", "計算", ["calc"]],
   ["device", "裝置", ["device_status", "volume_set", "flashlight_set"]],
 ];
@@ -1023,10 +1023,10 @@ function stepClose(m, now) {
 const WAIT_LABEL = { web_search: "正在查網頁", web_fetch: "正在讀網頁", kb_search: "正在查資料", calc: "正在計算", current_time: "正在看時間",
   device_status: "正在看裝置狀態" };
 function waitLabel(name) {
-  return WAIT_LABEL[name] || (name.startsWith("mem_") ? "正在翻記憶" : /^(remind_|timer_)/.test(name) ? "正在處理提醒" : "正在執行");
+  return WAIT_LABEL[name] || (name.startsWith("mem_") ? "正在翻記憶" : /^remind_/.test(name) ? "正在處理提醒" : "正在執行");
 }
 function toolIcon(name) {
-  return icon(name.startsWith("mem_") ? "temp" : /^(remind_|timer_)/.test(name) ? "bell" : name.endsWith("_search") || name === "web_fetch" ? "search" : "bolt", "s15");
+  return icon(name.startsWith("mem_") ? "temp" : /^remind_/.test(name) ? "bell" : name.endsWith("_search") || name === "web_fetch" ? "search" : "bolt", "s15");
 }
 function remindCard(m) {
   const r = document.createElement("div");
@@ -1658,8 +1658,7 @@ function onTool(rec, reply) {
   else (reply.tools ||= []).push({ name: rec.name, result: r, args: rec.args || {}, ...(rec.direct ? { direct: true } : {}), ...(rec.by_user ? { by_user: true } : {}), ...(rec.label ? { label: rec.label } : {}), ...(rec.sub ? { sub: true } : {}) });
 }
 function toolNote(t) {
-  if (t.name === "mem_save") return t.result.startsWith("已記住") ? `記住了：${t.args.text || ""}` : "";
-  if (t.name === "mem_search") return `查了記憶：${t.args.query || t.args.q || ""}`;
+  if (t.name === "recall") return `查了記憶：${t.args.query || ""}`;
   if (t.name === "remind_cancel") return t.result.split("\n")[0];
   if (t.name === "remind_list") return "看了提醒清單";
   if (["mem_write", "mem_edit", "mem_delete"].includes(t.name)) return t.result.startsWith("錯誤") ? "" : t.result.split("\n")[0];
@@ -1668,7 +1667,7 @@ function toolNote(t) {
   return t.direct || !arg ? label : `${label}：${arg}`;
 }
 const CONFIRM_RESULT = { allow: "已允許", deny: "沒有同意", timeout: "逾時，沒有執行" };
-const CONFIRM_LABEL = { mem_save: "記住這件事", mem_write: "寫進記憶", mem_edit: "修改記憶", mem_delete: "刪掉記憶", remind_add: "設提醒", remind_cancel: "取消提醒",
+const CONFIRM_LABEL = { mem_write: "寫進記憶", mem_edit: "修改記憶", mem_delete: "刪掉記憶", remind_add: "設提醒", remind_cancel: "取消提醒",
   flashlight_set: "手電筒", volume_set: "調音量", web_search: "上網查", web_fetch: "讀網頁" };
 function confirmArgsText(name, args) {
   if (!args || typeof args !== "object") return "";

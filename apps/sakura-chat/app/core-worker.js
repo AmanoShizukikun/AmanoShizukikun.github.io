@@ -174,18 +174,32 @@ const imports = {
   },
 };
 
-function snapshot() {
-  const files = {};
-  for (const [name, entry] of sessionsDir.contents) {
-    if (entry instanceof shim.File) files[name] = entry.data.slice();
+function snapshot(dir = sessionsDir, prefix = '', files = {}) {
+  for (const [name, entry] of dir.contents) {
+    if (entry instanceof shim.File) files[prefix + name] = entry.data.slice();
+    else if (entry instanceof shim.Directory) snapshot(entry, `${prefix}${name}/`, files);
   }
   return files;
 }
 
+function subdir(dir, name) {
+  let next = dir.contents.get(name);
+  if (!(next instanceof shim.Directory)) {
+    next = new shim.Directory(new Map());
+    next.parent = dir;
+    dir.contents.set(name, next);
+  }
+  return next;
+}
+
 async function restore() {
   const saved = await dbGet(SESSIONS).catch(() => null);
-  const files = new Map(Object.entries(saved || {}).map(([name, data]) => [name, new shim.File(data)]));
-  sessionsDir = new shim.Directory(files);
+  sessionsDir = new shim.Directory(new Map());
+  for (const [path, data] of Object.entries(saved || {})) {
+    const parts = path.split('/');
+    const dir = parts.slice(0, -1).reduce(subdir, sessionsDir);
+    dir.contents.set(parts.at(-1), new shim.File(data));
+  }
   return new shim.PreopenDirectory('/data', new Map([[SESSIONS, sessionsDir]]));
 }
 
